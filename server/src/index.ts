@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import express from "express";
 import { Server } from "socket.io";
 import { type AppServer, sendAnswer } from "./events";
+import { setupHost } from "./host";
 import { addParticipant, checkPseudo, removeParticipant } from "./participants";
 import { joinRoom, leaveRoom, ROOMS } from "./rooms";
 
@@ -44,6 +45,8 @@ io.on("connection", (socket) => {
     console.log(`${socket.data.pseudo} est parti`);
   });
 });
+
+setupHost(io);
 
 httpServer.listen(PORT, () => {
   console.log(`Serveur sur http://localhost:${PORT}`);
