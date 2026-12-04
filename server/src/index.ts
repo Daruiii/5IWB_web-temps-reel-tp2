@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import express from "express";
 import { Server } from "socket.io";
-import type { AppServer } from "./events";
+import { type AppServer, sendAnswer } from "./events";
 import { addParticipant, checkPseudo, removeParticipant } from "./participants";
 import { joinRoom, leaveRoom, ROOMS } from "./rooms";
 
@@ -31,11 +31,11 @@ io.on("connection", (socket) => {
   socket.emit("rooms", ROOMS);
 
   socket.on("join-room", (room, reply) => {
-    reply(joinRoom(socket, room));
+    sendAnswer(reply, joinRoom(socket, room));
   });
 
   socket.on("leave-room", (reply) => {
-    reply(leaveRoom(socket));
+    sendAnswer(reply, leaveRoom(socket));
   });
 
   socket.on("disconnect", () => {

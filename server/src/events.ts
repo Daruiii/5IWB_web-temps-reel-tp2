@@ -19,3 +19,7 @@ export type SocketData = {
 
 export type AppServer = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
 export type AppSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
+
+export function sendAnswer(reply: ((answer: Answer) => void) | undefined, answer: Answer): void {
+  if (typeof reply === "function") reply(answer);
+}
