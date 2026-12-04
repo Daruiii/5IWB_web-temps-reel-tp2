@@ -28,6 +28,15 @@
         <p id="room-error" class="error"></p>
         <button id="leave" type="button" hidden>Quitter la salle</button>
 
+        <div id="poll-box" hidden>
+          <p id="no-poll">Pas encore de sondage dans cette salle.</p>
+          <div id="poll" hidden>
+            <h2 id="poll-question"></h2>
+            <p id="poll-status"></p>
+            <ul id="poll-choices" class="choices"></ul>
+          </div>
+        </div>
+
         <div id="presence-box" hidden>
           <h2>Présents <span id="presence-count"></span></h2>
           <ul id="presence"></ul>

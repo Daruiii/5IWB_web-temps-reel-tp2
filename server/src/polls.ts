@@ -9,6 +9,12 @@ let nextPollId = 1;
 
 export type Results = Record<string, number>;
 
+export type PollState = {
+  room: string;
+  poll: Poll | null;
+  results: Results;
+};
+
 export function getRoomPoll(room: string): Poll | null {
   const pollId = lastPollOfRoom.get(room);
   if (pollId === undefined) return null;
@@ -22,6 +28,11 @@ export function getResults(poll: Poll): Results {
     if (vote.pollId === poll.id) results[vote.choice]++;
   }
   return results;
+}
+
+export function getPollState(room: string): PollState {
+  const poll = getRoomPoll(room);
+  return { room, poll, results: poll ? getResults(poll) : {} };
 }
 
 function readChoices(choices: unknown): string[] | null {

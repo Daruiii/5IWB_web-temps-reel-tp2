@@ -10,6 +10,12 @@ const leaveButton = document.getElementById("leave");
 const presenceBox = document.getElementById("presence-box");
 const presenceCount = document.getElementById("presence-count");
 const presenceList = document.getElementById("presence");
+const pollBox = document.getElementById("poll-box");
+const noPoll = document.getElementById("no-poll");
+const pollCard = document.getElementById("poll");
+const pollQuestion = document.getElementById("poll-question");
+const pollStatus = document.getElementById("poll-status");
+const pollChoices = document.getElementById("poll-choices");
 
 let socket = null;
 let myPseudo = null;
@@ -20,6 +26,7 @@ function setRoom(room) {
   roomInfo.textContent = room ? `Tu es dans : ${room}` : "Choisis une salle.";
   leaveButton.hidden = !room;
   presenceBox.hidden = !room;
+  pollBox.hidden = !room;
   for (const button of roomsList.children) {
     button.classList.toggle("active", button.dataset.room === room);
   }
@@ -48,6 +55,33 @@ function renderPresence({ pseudos }) {
   }
 }
 
+function renderPoll({ poll, results }) {
+  noPoll.hidden = poll !== null;
+  pollCard.hidden = poll === null;
+  if (!poll) return;
+
+  const total = Object.values(results).reduce((sum, count) => sum + count, 0);
+  pollQuestion.textContent = poll.question;
+  pollStatus.textContent = poll.open ? `Sondage en cours, ${total} vote(s)` : `Sondage clos, résultats finaux (${total} vote(s))`;
+
+  pollChoices.replaceChildren();
+  for (const choice of poll.choices) {
+    const count = results[choice];
+    const percent = total === 0 ? 0 : Math.round((count / total) * 100);
+
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = `${choice} : ${count} (${percent} %)`;
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    const fill = document.createElement("div");
+    fill.style.width = `${percent}%`;
+    bar.append(fill);
+    item.append(label, bar);
+    pollChoices.append(item);
+  }
+}
+
 function joinRoom(room) {
   socket.emit("room:join", room, (answer) => {
     roomError.textContent = answer.ok ? "" : answer.error;
@@ -73,6 +107,7 @@ function connect(pseudo) {
 
   socket.on("rooms", renderRooms);
   socket.on("room:presence", renderPresence);
+  socket.on("poll:state", renderPoll);
 }
 
 loginForm.addEventListener("submit", (event) => {
