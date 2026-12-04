@@ -1,8 +1,9 @@
 import { createServer } from "node:http";
 import express from "express";
 import { Server } from "socket.io";
-import type { ClientToServerEvents, ServerToClientEvents, SocketData } from "./events";
+import type { AppServer } from "./events";
 import { addParticipant, checkPseudo, removeParticipant } from "./participants";
+import { joinRoom, leaveRoom, ROOMS } from "./rooms";
 
 const PORT = Number(process.env.PORT ?? 4000);
 const CLIENT_URL = process.env.CLIENT_URL ?? "http://localhost:3000";
@@ -13,9 +14,7 @@ app.get("/", (_req, res) => {
 });
 
 const httpServer = createServer(app);
-const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>(httpServer, {
-  cors: { origin: CLIENT_URL },
-});
+const io: AppServer = new Server(httpServer, { cors: { origin: CLIENT_URL } });
 
 io.use((socket, next) => {
   const pseudo: unknown = socket.handshake.auth.pseudo;
@@ -29,6 +28,15 @@ io.use((socket, next) => {
 
 io.on("connection", (socket) => {
   console.log(`${socket.data.pseudo} est connecté`);
+  socket.emit("rooms", ROOMS);
+
+  socket.on("join-room", (room, reply) => {
+    reply(joinRoom(socket, room));
+  });
+
+  socket.on("leave-room", (reply) => {
+    reply(leaveRoom(socket));
+  });
 
   socket.on("disconnect", () => {
     removeParticipant(socket.data.pseudo);

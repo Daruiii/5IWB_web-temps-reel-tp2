@@ -21,6 +21,12 @@
 
       <section id="lobby" hidden>
         <p>Connecté en tant que <strong id="me"></strong></p>
+
+        <h2>Salles</h2>
+        <div id="rooms" class="rooms"></div>
+        <p id="room-info">Choisis une salle.</p>
+        <p id="room-error" class="error"></p>
+        <button id="leave" type="button" hidden>Quitter la salle</button>
       </section>
     </main>
     <script src="/lib/socket.io.min.js"></script>

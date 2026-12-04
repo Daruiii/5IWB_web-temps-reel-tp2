@@ -36,3 +36,14 @@ button {
 .error {
   color: #b42318;
 }
+
+.rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rooms .active {
+  background: #1f2328;
+  color: #fff;
+}

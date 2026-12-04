@@ -18,3 +18,7 @@ export function addParticipant(pseudo: Participant["pseudo"]): Participant {
 export function removeParticipant(pseudo: Participant["pseudo"]): void {
   participants.delete(pseudo);
 }
+
+export function getParticipant(pseudo: Participant["pseudo"]): Participant | undefined {
+  return participants.get(pseudo);
+}

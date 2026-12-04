@@ -1,0 +1,25 @@
+import type { Answer, AppSocket } from "./events";
+import { getParticipant } from "./participants";
+
+export const ROOMS = ["Amphi", "Salle Lovelace", "Salle Turing"];
+
+export function joinRoom(socket: AppSocket, room: unknown): Answer {
+  const participant = getParticipant(socket.data.pseudo);
+  if (!participant) return { ok: false, error: "Participant inconnu" };
+  if (typeof room !== "string" || !ROOMS.includes(room)) return { ok: false, error: "Cette salle n'existe pas" };
+  if (participant.room === room) return { ok: false, error: "Tu es déjà dans cette salle" };
+
+  leaveRoom(socket);
+  socket.join(room);
+  participant.room = room;
+  return { ok: true };
+}
+
+export function leaveRoom(socket: AppSocket): Answer {
+  const participant = getParticipant(socket.data.pseudo);
+  if (!participant?.room) return { ok: false, error: "Tu n'es dans aucune salle" };
+
+  socket.leave(participant.room);
+  participant.room = null;
+  return { ok: true };
+}
