@@ -1,14 +1,12 @@
 import { createServer } from "node:http";
 import express from "express";
 import { Server } from "socket.io";
+import { CLIENT_URL, PORT, ROOMS } from "./config";
 import { type AppServer, sendAnswer } from "./events";
 import { setupHost } from "./host";
 import { addParticipant, checkPseudo, getParticipant, getSocketId, removeParticipant } from "./participants";
 import { castVote, getPollState, getVoteOf, sendPollState } from "./polls";
-import { joinRoom, leaveRoom, ROOMS } from "./rooms";
-
-const PORT = Number(process.env.PORT ?? 4000);
-const CLIENT_URL = process.env.CLIENT_URL ?? "http://localhost:3000";
+import { joinRoom, leaveRoom } from "./rooms";
 
 const app = express();
 app.get("/", (_req, res) => {

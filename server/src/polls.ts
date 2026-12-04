@@ -1,5 +1,5 @@
 import type { Answer, AppServer } from "./events";
-import { ROOMS } from "./rooms";
+import { isRoom } from "./config";
 import type { Poll, Vote } from "./types";
 
 const polls = new Map<Poll["id"], Poll>();
@@ -59,7 +59,7 @@ function isValidDuration(duration: unknown): duration is number {
 }
 
 export function openPoll(room: unknown, question: unknown, choices: unknown, duration: unknown): Answer {
-  if (typeof room !== "string" || !ROOMS.includes(room)) return { ok: false, error: "Cette salle n'existe pas" };
+  if (!isRoom(room)) return { ok: false, error: "Cette salle n'existe pas" };
   if (typeof question !== "string" || question.trim() === "") return { ok: false, error: "La question est vide" };
 
   const cleanChoices = readChoices(choices);
@@ -92,7 +92,7 @@ export function scheduleEnd(io: AppServer, room: string): void {
 }
 
 export function closePoll(room: unknown): Answer {
-  if (typeof room !== "string" || !ROOMS.includes(room)) return { ok: false, error: "Cette salle n'existe pas" };
+  if (!isRoom(room)) return { ok: false, error: "Cette salle n'existe pas" };
   const poll = getRoomPoll(room);
   if (!poll?.open) return { ok: false, error: `Aucun sondage ouvert dans ${room}` };
 

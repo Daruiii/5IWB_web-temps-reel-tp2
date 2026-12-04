@@ -1,8 +1,6 @@
+import { HOST_TOKEN, ROOMS } from "./config";
 import { type AppServer, sendAnswer } from "./events";
 import { closePoll, getPollState, openPoll, scheduleEnd, sendPollState } from "./polls";
-import { ROOMS } from "./rooms";
-
-const HOST_TOKEN = process.env.HOST_TOKEN ?? "animateur-test";
 
 export function setupHost(io: AppServer): void {
   const host = io.of("/host");

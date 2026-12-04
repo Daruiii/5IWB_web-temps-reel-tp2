@@ -1,7 +1,6 @@
+import { isRoom } from "./config";
 import type { Answer, AppSocket } from "./events";
 import { getParticipant, pseudosInRoom } from "./participants";
-
-export const ROOMS = ["Amphi", "Salle Lovelace", "Salle Turing"];
 
 export function sendPresence(socket: AppSocket, room: string): void {
   socket.nsp.to(room).emit("room:presence", { room, pseudos: pseudosInRoom(room) });
@@ -10,7 +9,7 @@ export function sendPresence(socket: AppSocket, room: string): void {
 export function joinRoom(socket: AppSocket, room: unknown): Answer {
   const participant = getParticipant(socket.data.pseudo);
   if (!participant) return { ok: false, error: "Participant inconnu" };
-  if (typeof room !== "string" || !ROOMS.includes(room)) return { ok: false, error: "Cette salle n'existe pas" };
+  if (!isRoom(room)) return { ok: false, error: "Cette salle n'existe pas" };
   if (participant.room === room) return { ok: false, error: "Tu es déjà dans cette salle" };
 
   leaveRoom(socket);
