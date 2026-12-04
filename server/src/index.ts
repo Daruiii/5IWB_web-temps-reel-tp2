@@ -39,6 +39,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("disconnect", () => {
+    leaveRoom(socket);
     removeParticipant(socket.data.pseudo);
     console.log(`${socket.data.pseudo} est parti`);
   });

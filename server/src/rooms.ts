@@ -1,7 +1,11 @@
 import type { Answer, AppSocket } from "./events";
-import { getParticipant } from "./participants";
+import { getParticipant, pseudosInRoom } from "./participants";
 
 export const ROOMS = ["Amphi", "Salle Lovelace", "Salle Turing"];
+
+export function sendPresence(socket: AppSocket, room: string): void {
+  socket.nsp.to(room).emit("presence", { room, pseudos: pseudosInRoom(room) });
+}
 
 export function joinRoom(socket: AppSocket, room: unknown): Answer {
   const participant = getParticipant(socket.data.pseudo);
@@ -12,6 +16,7 @@ export function joinRoom(socket: AppSocket, room: unknown): Answer {
   leaveRoom(socket);
   socket.join(room);
   participant.room = room;
+  sendPresence(socket, room);
   return { ok: true };
 }
 
@@ -19,7 +24,9 @@ export function leaveRoom(socket: AppSocket): Answer {
   const participant = getParticipant(socket.data.pseudo);
   if (!participant?.room) return { ok: false, error: "Tu n'es dans aucune salle" };
 
-  socket.leave(participant.room);
+  const oldRoom = participant.room;
+  socket.leave(oldRoom);
   participant.room = null;
+  sendPresence(socket, oldRoom);
   return { ok: true };
 }

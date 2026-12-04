@@ -10,6 +10,7 @@ export type ClientToServerEvents = {
 
 export type ServerToClientEvents = {
   rooms: (rooms: string[]) => void;
+  presence: (data: { room: string; pseudos: Participant["pseudo"][] }) => void;
 };
 
 export type SocketData = {

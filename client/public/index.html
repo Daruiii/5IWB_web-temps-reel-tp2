@@ -27,6 +27,11 @@
         <p id="room-info">Choisis une salle.</p>
         <p id="room-error" class="error"></p>
         <button id="leave" type="button" hidden>Quitter la salle</button>
+
+        <div id="presence-box" hidden>
+          <h2>Présents <span id="presence-count"></span></h2>
+          <ul id="presence"></ul>
+        </div>
       </section>
     </main>
     <script src="/lib/socket.io.min.js"></script>

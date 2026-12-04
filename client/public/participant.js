@@ -7,6 +7,9 @@ const roomsList = document.getElementById("rooms");
 const roomInfo = document.getElementById("room-info");
 const roomError = document.getElementById("room-error");
 const leaveButton = document.getElementById("leave");
+const presenceBox = document.getElementById("presence-box");
+const presenceCount = document.getElementById("presence-count");
+const presenceList = document.getElementById("presence");
 
 let socket = null;
 let currentRoom = null;
@@ -15,6 +18,7 @@ function setRoom(room) {
   currentRoom = room;
   roomInfo.textContent = room ? `Tu es dans : ${room}` : "Choisis une salle.";
   leaveButton.hidden = !room;
+  presenceBox.hidden = !room;
   for (const button of roomsList.children) {
     button.classList.toggle("active", button.dataset.room === room);
   }
@@ -31,6 +35,16 @@ function renderRooms(rooms) {
     roomsList.append(button);
   }
   setRoom(currentRoom);
+}
+
+function renderPresence({ pseudos }) {
+  presenceCount.textContent = `(${pseudos.length})`;
+  presenceList.replaceChildren();
+  for (const pseudo of pseudos) {
+    const item = document.createElement("li");
+    item.textContent = pseudo === me.textContent ? `${pseudo} (toi)` : pseudo;
+    presenceList.append(item);
+  }
 }
 
 function joinRoom(room) {
@@ -56,6 +70,7 @@ function connect(pseudo) {
   });
 
   socket.on("rooms", renderRooms);
+  socket.on("presence", renderPresence);
 }
 
 loginForm.addEventListener("submit", (event) => {

@@ -22,3 +22,9 @@ export function removeParticipant(pseudo: Participant["pseudo"]): void {
 export function getParticipant(pseudo: Participant["pseudo"]): Participant | undefined {
   return participants.get(pseudo);
 }
+
+export function pseudosInRoom(room: string): Participant["pseudo"][] {
+  return [...participants.values()]
+    .filter((participant) => participant.room === room)
+    .map((participant) => participant.pseudo);
+}
