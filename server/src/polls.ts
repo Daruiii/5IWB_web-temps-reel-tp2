@@ -1,0 +1,51 @@
+import type { Answer } from "./events";
+import { ROOMS } from "./rooms";
+import type { Poll, Vote } from "./types";
+
+const polls = new Map<Poll["id"], Poll>();
+const lastPollOfRoom = new Map<string, Poll["id"]>();
+const votes: Vote[] = [];
+let nextPollId = 1;
+
+export type Results = Record<string, number>;
+
+export function getRoomPoll(room: string): Poll | null {
+  const pollId = lastPollOfRoom.get(room);
+  if (pollId === undefined) return null;
+  return polls.get(pollId) ?? null;
+}
+
+export function getResults(poll: Poll): Results {
+  const results: Results = {};
+  for (const choice of poll.choices) results[choice] = 0;
+  for (const vote of votes) {
+    if (vote.pollId === poll.id) results[vote.choice]++;
+  }
+  return results;
+}
+
+function readChoices(choices: unknown): string[] | null {
+  if (!Array.isArray(choices)) return null;
+  const cleaned: string[] = [];
+  for (const choice of choices) {
+    if (typeof choice === "string" && choice.trim() !== "") cleaned.push(choice.trim());
+  }
+  return cleaned;
+}
+
+export function openPoll(room: unknown, question: unknown, choices: unknown): Answer {
+  if (typeof room !== "string" || !ROOMS.includes(room)) return { ok: false, error: "Cette salle n'existe pas" };
+  if (typeof question !== "string" || question.trim() === "") return { ok: false, error: "La question est vide" };
+
+  const cleanChoices = readChoices(choices);
+  if (!cleanChoices || cleanChoices.length < 2 || cleanChoices.length > 4) {
+    return { ok: false, error: "Il faut entre 2 et 4 choix" };
+  }
+  if (new Set(cleanChoices).size !== cleanChoices.length) return { ok: false, error: "Deux choix sont identiques" };
+  if (getRoomPoll(room)?.open) return { ok: false, error: `Un sondage est déjà ouvert dans ${room}` };
+
+  const poll: Poll = { id: nextPollId++, room, question: question.trim(), choices: cleanChoices, open: true };
+  polls.set(poll.id, poll);
+  lastPollOfRoom.set(room, poll.id);
+  return { ok: true };
+}

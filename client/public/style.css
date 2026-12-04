@@ -47,3 +47,18 @@ button {
   background: #1f2328;
   color: #fff;
 }
+
+.success {
+  color: #067647;
+}
+
+.poll-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+select {
+  padding: 8px;
+  font: inherit;
+}

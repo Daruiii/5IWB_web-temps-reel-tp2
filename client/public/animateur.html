@@ -20,7 +20,23 @@
       </form>
 
       <section id="dashboard" hidden>
-        <p>Connecté comme animateur</p>
+        <h2>Nouveau sondage</h2>
+        <form id="poll-form" class="poll-form">
+          <label for="poll-room">Salle</label>
+          <select id="poll-room"></select>
+
+          <label for="poll-question">Question</label>
+          <input id="poll-question" autocomplete="off" />
+
+          <label>Choix (2 à 4)</label>
+          <input class="poll-choice" autocomplete="off" placeholder="Choix 1" />
+          <input class="poll-choice" autocomplete="off" placeholder="Choix 2" />
+          <input class="poll-choice" autocomplete="off" placeholder="Choix 3" />
+          <input class="poll-choice" autocomplete="off" placeholder="Choix 4" />
+
+          <button type="submit">Ouvrir le sondage</button>
+          <p id="poll-message"></p>
+        </form>
       </section>
     </main>
     <script src="/lib/socket.io.min.js"></script>

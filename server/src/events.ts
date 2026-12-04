@@ -1,11 +1,12 @@
 import type { Server, Socket } from "socket.io";
-import type { Participant } from "./types";
+import type { Participant, Poll } from "./types";
 
 export type Answer = { ok: true } | { ok: false; error: string };
 
 export type ClientToServerEvents = {
   "room:join": (room: string, reply: (answer: Answer) => void) => void;
   "room:leave": (reply: (answer: Answer) => void) => void;
+  "poll:open": (data: { room: string; question: string; choices: string[] }, reply: (answer: Answer) => void) => void;
 };
 
 export type ServerToClientEvents = {
