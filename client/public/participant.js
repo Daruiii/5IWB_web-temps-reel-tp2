@@ -80,7 +80,9 @@ function renderPoll(state) {
 
   const total = Object.values(results).reduce((sum, count) => sum + count, 0);
   pollQuestion.textContent = poll.question;
-  pollStatus.textContent = poll.open ? `Sondage en cours, ${total} vote(s)` : `Sondage clos, résultats finaux (${total} vote(s))`;
+  pollStatus.textContent = poll.open
+    ? `Sondage en cours, ${total} vote(s)`
+    : `Sondage clos, résultats finaux (${total} vote(s))`;
 
   pollChoices.replaceChildren();
   for (const choice of poll.choices) {
