@@ -16,6 +16,7 @@ export type ServerToClientEvents = {
   rooms: (rooms: string[]) => void;
   "room:presence": (data: { room: string; pseudos: Participant["pseudo"][] }) => void;
   "poll:state": (state: PollState) => void;
+  "poll:my-vote": (data: { pollId: number; choice: string }) => void;
 };
 
 export type SocketData = {

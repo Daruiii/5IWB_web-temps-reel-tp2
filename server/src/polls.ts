@@ -76,15 +76,17 @@ export function closePoll(room: unknown): Answer {
   return { ok: true };
 }
 
+export function getVoteOf(pollId: Poll["id"], pseudo: string): string | undefined {
+  return votes.find((vote) => vote.pollId === pollId && vote.pseudo === pseudo)?.choice;
+}
+
 export function castVote(pseudo: string, room: string | null, pollId: unknown, choice: unknown): Answer {
   const poll = typeof pollId === "number" ? polls.get(pollId) : undefined;
   if (!poll) return { ok: false, error: "Sondage introuvable" };
   if (!poll.open) return { ok: false, error: "Le sondage est clos" };
   if (typeof choice !== "string" || !poll.choices.includes(choice)) return { ok: false, error: "Choix inconnu" };
   if (room !== poll.room) return { ok: false, error: "Tu n'es pas dans la salle de ce sondage" };
-  if (votes.some((vote) => vote.pollId === poll.id && vote.pseudo === pseudo)) {
-    return { ok: false, error: "Tu as déjà voté pour ce sondage" };
-  }
+  if (getVoteOf(poll.id, pseudo)) return { ok: false, error: "Tu as déjà voté pour ce sondage" };
 
   votes.push({ pollId: poll.id, pseudo, choice });
   return { ok: true };

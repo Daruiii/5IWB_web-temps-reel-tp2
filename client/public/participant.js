@@ -17,15 +17,19 @@ const pollQuestion = document.getElementById("poll-question");
 const pollStatus = document.getElementById("poll-status");
 const pollChoices = document.getElementById("poll-choices");
 const voteMessage = document.getElementById("vote-message");
+const connectionText = document.getElementById("connection");
 
 let socket = null;
 let myPseudo = null;
-let currentRoom = null;
+let currentRoom = sessionStorage.getItem("room");
 let currentPollId = null;
 let myChoice = null;
+let lastPollState = null;
 
 function setRoom(room) {
   currentRoom = room;
+  if (room) sessionStorage.setItem("room", room);
+  else sessionStorage.removeItem("room");
   roomInfo.textContent = room ? `Tu es dans : ${room}` : "Choisis une salle.";
   leaveButton.hidden = !room;
   presenceBox.hidden = !room;
@@ -58,7 +62,9 @@ function renderPresence({ pseudos }) {
   }
 }
 
-function renderPoll({ poll, results }) {
+function renderPoll(state) {
+  lastPollState = state;
+  const { poll, results } = state;
   noPoll.hidden = poll !== null;
   pollCard.hidden = poll === null;
   if (!poll) return;
@@ -116,20 +122,49 @@ function joinRoom(room) {
   });
 }
 
+function getSessionId() {
+  let sessionId = sessionStorage.getItem("sessionId");
+  if (!sessionId) {
+    sessionId = crypto.randomUUID();
+    sessionStorage.setItem("sessionId", sessionId);
+  }
+  return sessionId;
+}
+
+function showLogin(message) {
+  loginError.textContent = message;
+  loginForm.hidden = false;
+  lobby.hidden = true;
+  sessionStorage.removeItem("pseudo");
+}
+
 function connect(pseudo) {
   if (socket) socket.close();
   myPseudo = pseudo;
-  socket = io(SERVER_URL, { auth: { pseudo } });
+  socket = io(SERVER_URL, { auth: { pseudo, sessionId: getSessionId() } });
 
   socket.on("connect", () => {
+    sessionStorage.setItem("pseudo", pseudo);
     loginError.textContent = "";
+    connectionText.textContent = "";
     loginForm.hidden = true;
     lobby.hidden = false;
     me.textContent = pseudo;
+    if (currentRoom) joinRoom(currentRoom);
+  });
+
+  socket.on("disconnect", () => {
+    connectionText.textContent = "Connexion perdue, reconnexion en cours...";
   });
 
   socket.on("connect_error", (error) => {
-    loginError.textContent = error.message;
+    if (!socket.active) showLogin(error.message);
+  });
+
+  socket.on("poll:my-vote", ({ pollId, choice }) => {
+    if (pollId !== currentPollId) return;
+    myChoice = choice;
+    renderPoll(lastPollState);
   });
 
   socket.on("rooms", renderRooms);
@@ -148,3 +183,6 @@ leaveButton.addEventListener("click", () => {
     if (answer.ok) setRoom(null);
   });
 });
+
+const savedPseudo = sessionStorage.getItem("pseudo");
+if (savedPseudo) connect(savedPseudo);
