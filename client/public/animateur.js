@@ -6,8 +6,10 @@ const pollForm = document.getElementById("poll-form");
 const pollRoom = document.getElementById("poll-room");
 const pollQuestion = document.getElementById("poll-question");
 const pollMessage = document.getElementById("poll-message");
+const roomPanels = document.getElementById("room-panels");
 
 let socket = null;
+const panels = {};
 
 function showMessage(element, answer, successText) {
   element.textContent = answer.ok ? successText : answer.error;
@@ -16,9 +18,36 @@ function showMessage(element, answer, successText) {
 
 function renderRooms(rooms) {
   pollRoom.replaceChildren();
+  roomPanels.replaceChildren();
   for (const room of rooms) {
     pollRoom.append(new Option(room, room));
+
+    const panel = document.createElement("article");
+    panel.className = "panel";
+    const title = document.createElement("h3");
+    title.textContent = room;
+    const poll = document.createElement("div");
+    poll.textContent = "Pas de sondage";
+    panel.append(title, poll);
+    roomPanels.append(panel);
+    panels[room] = { poll };
   }
+}
+
+function renderPollState({ room, poll, results }) {
+  const panel = panels[room];
+  if (!panel || !poll) return;
+
+  const total = Object.values(results).reduce((sum, count) => sum + count, 0);
+  const question = document.createElement("p");
+  question.textContent = `${poll.question} (${poll.open ? "ouvert" : "clos"}, ${total} vote(s))`;
+  const list = document.createElement("ul");
+  for (const choice of poll.choices) {
+    const item = document.createElement("li");
+    item.textContent = `${choice} : ${results[choice]}`;
+    list.append(item);
+  }
+  panel.poll.replaceChildren(question, list);
 }
 
 function connect(token) {
@@ -36,6 +65,7 @@ function connect(token) {
   });
 
   socket.on("rooms", renderRooms);
+  socket.on("poll:state", renderPollState);
 }
 
 loginForm.addEventListener("submit", (event) => {

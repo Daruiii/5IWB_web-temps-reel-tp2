@@ -4,7 +4,7 @@ import { Server } from "socket.io";
 import { type AppServer, sendAnswer } from "./events";
 import { setupHost } from "./host";
 import { addParticipant, checkPseudo, getParticipant, removeParticipant } from "./participants";
-import { castVote, getPollState } from "./polls";
+import { castVote, getPollState, sendPollState } from "./polls";
 import { joinRoom, leaveRoom, ROOMS } from "./rooms";
 
 const PORT = Number(process.env.PORT ?? 4000);
@@ -40,7 +40,9 @@ io.on("connection", (socket) => {
 
   socket.on("poll:vote", (data, reply) => {
     const room = getParticipant(socket.data.pseudo)?.room ?? null;
-    sendAnswer(reply, castVote(socket.data.pseudo, room, data?.pollId, data?.choice));
+    const answer = castVote(socket.data.pseudo, room, data?.pollId, data?.choice);
+    sendAnswer(reply, answer);
+    if (answer.ok && room) sendPollState(io, room);
   });
 
   socket.on("room:leave", (reply) => {

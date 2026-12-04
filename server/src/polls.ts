@@ -1,4 +1,4 @@
-import type { Answer } from "./events";
+import type { Answer, AppServer } from "./events";
 import { ROOMS } from "./rooms";
 import type { Poll, Vote } from "./types";
 
@@ -33,6 +33,12 @@ export function getResults(poll: Poll): Results {
 export function getPollState(room: string): PollState {
   const poll = getRoomPoll(room);
   return { room, poll, results: poll ? getResults(poll) : {} };
+}
+
+export function sendPollState(io: AppServer, room: string): void {
+  const state = getPollState(room);
+  io.to(room).emit("poll:state", state);
+  io.of("/host").emit("poll:state", state);
 }
 
 function readChoices(choices: unknown): string[] | null {
