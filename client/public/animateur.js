@@ -38,9 +38,23 @@ function renderRooms(rooms) {
     closeButton.hidden = true;
     closeButton.addEventListener("click", () => closePoll(room));
     const message = document.createElement("p");
-    panel.append(title, stats, poll, closeButton, message);
+
+    const privateForm = document.createElement("form");
+    privateForm.className = "row";
+    const target = document.createElement("select");
+    const text = document.createElement("input");
+    text.placeholder = "Message privé";
+    const sendButton = document.createElement("button");
+    sendButton.textContent = "Envoyer";
+    privateForm.append(target, text, sendButton);
+    privateForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendPrivateMessage(room, target.value, text);
+    });
+
+    panel.append(title, stats, poll, closeButton, privateForm, message);
     roomPanels.append(panel);
-    panels[room] = { stats, poll, closeButton, message };
+    panels[room] = { stats, poll, closeButton, message, privateForm, target };
   }
 }
 
@@ -65,6 +79,20 @@ function renderStats({ room, pseudos, voted }) {
   const panel = panels[room];
   if (!panel) return;
   panel.stats.textContent = `${pseudos.length} présent(s), ${voted} ont voté`;
+
+  const selected = panel.target.value;
+  panel.target.replaceChildren();
+  for (const pseudo of pseudos) {
+    panel.target.append(new Option(pseudo, pseudo, false, pseudo === selected));
+  }
+  panel.privateForm.hidden = pseudos.length === 0;
+}
+
+function sendPrivateMessage(room, pseudo, input) {
+  socket.emit("host:message", { pseudo, text: input.value }, (answer) => {
+    showMessage(panels[room].message, answer, `Message envoyé à ${pseudo}`);
+    if (answer.ok) input.value = "";
+  });
 }
 
 function closePoll(room) {

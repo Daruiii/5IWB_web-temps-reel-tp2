@@ -8,6 +8,7 @@ export type ClientToServerEvents = {
   "room:join": (room: string, reply: (answer: Answer) => void) => void;
   "room:leave": (reply: (answer: Answer) => void) => void;
   "poll:vote": (data: { pollId: number; choice: string }, reply: (answer: Answer) => void) => void;
+  "host:message": (data: { pseudo: string; text: string }, reply: (answer: Answer) => void) => void;
   "poll:close": (room: string, reply: (answer: Answer) => void) => void;
   "poll:open": (
     data: { room: string; question: string; choices: string[]; duration?: number },
@@ -21,6 +22,7 @@ export type ServerToClientEvents = {
   "poll:state": (state: PollState) => void;
   "poll:my-vote": (data: { pollId: number; choice: string }) => void;
   "room:stats": (stats: RoomStats) => void;
+  "host:message": (data: { text: string }) => void;
 };
 
 export type SocketData = {

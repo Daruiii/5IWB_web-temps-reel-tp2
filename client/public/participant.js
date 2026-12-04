@@ -19,6 +19,7 @@ const pollChoices = document.getElementById("poll-choices");
 const voteMessage = document.getElementById("vote-message");
 const connectionText = document.getElementById("connection");
 const pollTimer = document.getElementById("poll-timer");
+const hostMessage = document.getElementById("host-message");
 
 let socket = null;
 let myPseudo = null;
@@ -175,6 +176,11 @@ function connect(pseudo) {
 
   socket.on("connect_error", (error) => {
     if (!socket.active) showLogin(error.message);
+  });
+
+  socket.on("host:message", ({ text }) => {
+    hostMessage.textContent = `Message de l'animateur : ${text}`;
+    hostMessage.hidden = false;
   });
 
   socket.on("poll:my-vote", ({ pollId, choice }) => {
