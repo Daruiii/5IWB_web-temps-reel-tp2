@@ -90,23 +90,31 @@ function renderPoll(state) {
     const percent = total === 0 ? 0 : Math.round((count / total) * 100);
 
     const item = document.createElement("li");
+    const head = document.createElement("div");
+    head.className = "choice-head";
     const label = document.createElement("span");
     label.textContent = `${choice} : ${count} (${percent} %)`;
+    head.append(label);
+
+    if (poll.open && !myChoice) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "primary";
+      button.textContent = "Voter";
+      button.addEventListener("click", () => vote(poll.id, choice));
+      head.append(button);
+    }
+    if (choice === myChoice) {
+      item.classList.add("mine");
+      label.textContent += " · ton vote";
+    }
+
     const bar = document.createElement("div");
     bar.className = "bar";
     const fill = document.createElement("div");
     fill.style.width = `${percent}%`;
     bar.append(fill);
-    item.append(label, bar);
-
-    if (poll.open && !myChoice) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = `Voter ${choice}`;
-      button.addEventListener("click", () => vote(poll.id, choice));
-      item.append(button);
-    }
-    if (choice === myChoice) item.classList.add("mine");
+    item.append(head, bar);
 
     pollChoices.append(item);
   }
