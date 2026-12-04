@@ -9,7 +9,19 @@
   <body>
     <main>
       <h1>Sondages en direct</h1>
-      <p id="status">Pas connecté</p>
+
+      <form id="login">
+        <label for="pseudo">Ton pseudo</label>
+        <div class="row">
+          <input id="pseudo" autocomplete="off" maxlength="30" />
+          <button type="submit">Entrer</button>
+        </div>
+        <p id="login-error" class="error"></p>
+      </form>
+
+      <section id="lobby" hidden>
+        <p>Connecté en tant que <strong id="me"></strong></p>
+      </section>
     </main>
     <script src="/lib/socket.io.min.js"></script>
     <script src="/config.js"></script>

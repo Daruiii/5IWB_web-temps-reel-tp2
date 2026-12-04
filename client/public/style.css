@@ -10,3 +10,29 @@ main {
   margin: 0 auto;
   padding: 24px 16px;
 }
+
+label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  padding: 8px;
+  font: inherit;
+}
+
+button {
+  padding: 8px 16px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.error {
+  color: #b42318;
+}

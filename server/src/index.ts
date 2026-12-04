@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
 import express from "express";
 import { Server } from "socket.io";
+import type { ClientToServerEvents, ServerToClientEvents, SocketData } from "./events";
+import { addParticipant, checkPseudo, removeParticipant } from "./participants";
 
 const PORT = Number(process.env.PORT ?? 4000);
 const CLIENT_URL = process.env.CLIENT_URL ?? "http://localhost:3000";
@@ -11,10 +13,27 @@ app.get("/", (_req, res) => {
 });
 
 const httpServer = createServer(app);
-const io = new Server(httpServer, { cors: { origin: CLIENT_URL } });
+const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>(httpServer, {
+  cors: { origin: CLIENT_URL },
+});
+
+io.use((socket, next) => {
+  const pseudo: unknown = socket.handshake.auth.pseudo;
+  const error = checkPseudo(pseudo);
+  if (error) return next(new Error(error));
+
+  socket.data.pseudo = String(pseudo).trim();
+  addParticipant(socket.data.pseudo);
+  next();
+});
 
 io.on("connection", (socket) => {
-  console.log("connexion", socket.id);
+  console.log(`${socket.data.pseudo} est connecté`);
+
+  socket.on("disconnect", () => {
+    removeParticipant(socket.data.pseudo);
+    console.log(`${socket.data.pseudo} est parti`);
+  });
 });
 
 httpServer.listen(PORT, () => {
