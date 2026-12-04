@@ -1,9 +1,11 @@
 import { isRoom } from "./config";
 import type { Answer, AppSocket } from "./events";
 import { getParticipant, pseudosInRoom } from "./participants";
+import { sendRoomStats } from "./polls";
 
 export function sendPresence(socket: AppSocket, room: string): void {
   socket.nsp.to(room).emit("room:presence", { room, pseudos: pseudosInRoom(room) });
+  sendRoomStats(socket.nsp.server, room);
 }
 
 export function joinRoom(socket: AppSocket, room: unknown): Answer {

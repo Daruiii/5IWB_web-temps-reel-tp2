@@ -1,5 +1,5 @@
 import type { Server, Socket } from "socket.io";
-import type { PollState } from "./polls";
+import type { PollState, RoomStats } from "./polls";
 import type { Participant } from "./types";
 
 export type Answer = { ok: true } | { ok: false; error: string };
@@ -20,6 +20,7 @@ export type ServerToClientEvents = {
   "room:presence": (data: { room: string; pseudos: Participant["pseudo"][] }) => void;
   "poll:state": (state: PollState) => void;
   "poll:my-vote": (data: { pollId: number; choice: string }) => void;
+  "room:stats": (stats: RoomStats) => void;
 };
 
 export type SocketData = {

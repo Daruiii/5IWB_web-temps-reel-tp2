@@ -103,3 +103,8 @@ select {
 .panel h3 {
   margin: 0 0 8px;
 }
+
+.stats {
+  margin: 0 0 8px;
+  color: #475467;
+}

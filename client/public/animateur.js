@@ -27,6 +27,9 @@ function renderRooms(rooms) {
     panel.className = "panel";
     const title = document.createElement("h3");
     title.textContent = room;
+    const stats = document.createElement("p");
+    stats.className = "stats";
+    stats.textContent = "0 présent";
     const poll = document.createElement("div");
     poll.textContent = "Pas de sondage";
     const closeButton = document.createElement("button");
@@ -35,9 +38,9 @@ function renderRooms(rooms) {
     closeButton.hidden = true;
     closeButton.addEventListener("click", () => closePoll(room));
     const message = document.createElement("p");
-    panel.append(title, poll, closeButton, message);
+    panel.append(title, stats, poll, closeButton, message);
     roomPanels.append(panel);
-    panels[room] = { poll, closeButton, message };
+    panels[room] = { stats, poll, closeButton, message };
   }
 }
 
@@ -56,6 +59,12 @@ function renderPollState({ room, poll, results }) {
   }
   panel.poll.replaceChildren(question, list);
   panel.closeButton.hidden = !poll.open;
+}
+
+function renderStats({ room, pseudos, voted }) {
+  const panel = panels[room];
+  if (!panel) return;
+  panel.stats.textContent = `${pseudos.length} présent(s), ${voted} ont voté`;
 }
 
 function closePoll(room) {
@@ -80,6 +89,7 @@ function connect(token) {
 
   socket.on("rooms", renderRooms);
   socket.on("poll:state", renderPollState);
+  socket.on("room:stats", renderStats);
 }
 
 loginForm.addEventListener("submit", (event) => {

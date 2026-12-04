@@ -1,5 +1,6 @@
 import type { Answer, AppServer } from "./events";
 import { isRoom } from "./config";
+import { pseudosInRoom } from "./participants";
 import type { Poll, Vote } from "./types";
 
 const polls = new Map<Poll["id"], Poll>();
@@ -15,6 +16,12 @@ export type PollState = {
   poll: Poll | null;
   results: Results;
   secondsLeft: number | null;
+};
+
+export type RoomStats = {
+  room: string;
+  pseudos: string[];
+  voted: number;
 };
 
 export function getRoomPoll(room: string): Poll | null {
@@ -39,10 +46,22 @@ export function getPollState(room: string): PollState {
   return { room, poll, results: poll ? getResults(poll) : {}, secondsLeft };
 }
 
+export function getRoomStats(room: string): RoomStats {
+  const pseudos = pseudosInRoom(room);
+  const poll = getRoomPoll(room);
+  const voted = poll ? pseudos.filter((pseudo) => getVoteOf(poll.id, pseudo)).length : 0;
+  return { room, pseudos, voted };
+}
+
+export function sendRoomStats(io: AppServer, room: string): void {
+  io.of("/host").emit("room:stats", getRoomStats(room));
+}
+
 export function sendPollState(io: AppServer, room: string): void {
   const state = getPollState(room);
   io.to(room).emit("poll:state", state);
   io.of("/host").emit("poll:state", state);
+  sendRoomStats(io, room);
 }
 
 function readChoices(choices: unknown): string[] | null {
