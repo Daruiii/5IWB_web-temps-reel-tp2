@@ -4,6 +4,7 @@ import type { Poll, Vote } from "./types";
 
 const polls = new Map<Poll["id"], Poll>();
 const lastPollOfRoom = new Map<string, Poll["id"]>();
+const endTimes = new Map<Poll["id"], number>();
 const votes: Vote[] = [];
 let nextPollId = 1;
 
@@ -13,6 +14,7 @@ export type PollState = {
   room: string;
   poll: Poll | null;
   results: Results;
+  secondsLeft: number | null;
 };
 
 export function getRoomPoll(room: string): Poll | null {
@@ -32,7 +34,9 @@ export function getResults(poll: Poll): Results {
 
 export function getPollState(room: string): PollState {
   const poll = getRoomPoll(room);
-  return { room, poll, results: poll ? getResults(poll) : {} };
+  const endTime = poll?.open ? endTimes.get(poll.id) : undefined;
+  const secondsLeft = endTime ? Math.max(0, Math.round((endTime - Date.now()) / 1000)) : null;
+  return { room, poll, results: poll ? getResults(poll) : {}, secondsLeft };
 }
 
 export function sendPollState(io: AppServer, room: string): void {
@@ -50,7 +54,11 @@ function readChoices(choices: unknown): string[] | null {
   return cleaned;
 }
 
-export function openPoll(room: unknown, question: unknown, choices: unknown): Answer {
+function isValidDuration(duration: unknown): duration is number {
+  return typeof duration === "number" && Number.isInteger(duration) && duration >= 5 && duration <= 3600;
+}
+
+export function openPoll(room: unknown, question: unknown, choices: unknown, duration: unknown): Answer {
   if (typeof room !== "string" || !ROOMS.includes(room)) return { ok: false, error: "Cette salle n'existe pas" };
   if (typeof question !== "string" || question.trim() === "") return { ok: false, error: "La question est vide" };
 
@@ -59,12 +67,28 @@ export function openPoll(room: unknown, question: unknown, choices: unknown): An
     return { ok: false, error: "Il faut entre 2 et 4 choix" };
   }
   if (new Set(cleanChoices).size !== cleanChoices.length) return { ok: false, error: "Deux choix sont identiques" };
+  if (duration !== undefined && duration !== null && !isValidDuration(duration)) {
+    return { ok: false, error: "La durée doit être entre 5 et 3600 secondes" };
+  }
   if (getRoomPoll(room)?.open) return { ok: false, error: `Un sondage est déjà ouvert dans ${room}` };
 
   const poll: Poll = { id: nextPollId++, room, question: question.trim(), choices: cleanChoices, open: true };
   polls.set(poll.id, poll);
   lastPollOfRoom.set(room, poll.id);
+  if (isValidDuration(duration)) endTimes.set(poll.id, Date.now() + duration * 1000);
   return { ok: true };
+}
+
+export function scheduleEnd(io: AppServer, room: string): void {
+  const poll = getRoomPoll(room);
+  const endTime = poll ? endTimes.get(poll.id) : undefined;
+  if (!poll || !endTime) return;
+
+  setTimeout(() => {
+    if (!poll.open) return;
+    poll.open = false;
+    sendPollState(io, room);
+  }, endTime - Date.now());
 }
 
 export function closePoll(room: unknown): Answer {

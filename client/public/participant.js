@@ -18,6 +18,7 @@ const pollStatus = document.getElementById("poll-status");
 const pollChoices = document.getElementById("poll-choices");
 const voteMessage = document.getElementById("vote-message");
 const connectionText = document.getElementById("connection");
+const pollTimer = document.getElementById("poll-timer");
 
 let socket = null;
 let myPseudo = null;
@@ -25,6 +26,7 @@ let currentRoom = sessionStorage.getItem("room");
 let currentPollId = null;
 let myChoice = null;
 let lastPollState = null;
+let timer = null;
 
 function setRoom(room) {
   currentRoom = room;
@@ -107,6 +109,20 @@ function renderPoll(state) {
   }
 }
 
+function startTimer(secondsLeft) {
+  clearInterval(timer);
+  pollTimer.textContent = "";
+  if (secondsLeft === null) return;
+
+  const endsAt = Date.now() + secondsLeft * 1000;
+  const tick = () => {
+    const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+    pollTimer.textContent = `Temps restant : ${left} s`;
+  };
+  tick();
+  timer = setInterval(tick, 1000);
+}
+
 function vote(pollId, choice) {
   socket.emit("poll:vote", { pollId, choice }, (answer) => {
     voteMessage.textContent = answer.ok ? `Vote pris en compte : ${choice}` : answer.error;
@@ -169,7 +185,10 @@ function connect(pseudo) {
 
   socket.on("rooms", renderRooms);
   socket.on("room:presence", renderPresence);
-  socket.on("poll:state", renderPoll);
+  socket.on("poll:state", (state) => {
+    renderPoll(state);
+    startTimer(state.secondsLeft);
+  });
 }
 
 loginForm.addEventListener("submit", (event) => {

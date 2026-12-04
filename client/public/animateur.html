@@ -34,6 +34,9 @@
           <input class="poll-choice" autocomplete="off" placeholder="Choix 3" />
           <input class="poll-choice" autocomplete="off" placeholder="Choix 4" />
 
+          <label for="poll-duration">Durée en secondes (optionnel)</label>
+          <input id="poll-duration" type="number" min="5" max="3600" />
+
           <button type="submit">Ouvrir le sondage</button>
           <p id="poll-message"></p>
         </form>

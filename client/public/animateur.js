@@ -5,6 +5,7 @@ const dashboard = document.getElementById("dashboard");
 const pollForm = document.getElementById("poll-form");
 const pollRoom = document.getElementById("poll-room");
 const pollQuestion = document.getElementById("poll-question");
+const pollDuration = document.getElementById("poll-duration");
 const pollMessage = document.getElementById("poll-message");
 const roomPanels = document.getElementById("room-panels");
 
@@ -90,6 +91,7 @@ pollForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const choices = [...document.querySelectorAll(".poll-choice")].map((input) => input.value);
   const data = { room: pollRoom.value, question: pollQuestion.value, choices };
+  if (pollDuration.value !== "") data.duration = Number(pollDuration.value);
 
   socket.emit("poll:open", data, (answer) => {
     showMessage(pollMessage, answer, `Sondage ouvert dans ${data.room}`);
