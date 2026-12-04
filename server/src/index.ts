@@ -30,11 +30,11 @@ io.on("connection", (socket) => {
   console.log(`${socket.data.pseudo} est connecté`);
   socket.emit("rooms", ROOMS);
 
-  socket.on("join-room", (room, reply) => {
+  socket.on("room:join", (room, reply) => {
     sendAnswer(reply, joinRoom(socket, room));
   });
 
-  socket.on("leave-room", (reply) => {
+  socket.on("room:leave", (reply) => {
     sendAnswer(reply, leaveRoom(socket));
   });
 

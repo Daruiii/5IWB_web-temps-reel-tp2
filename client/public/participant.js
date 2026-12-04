@@ -12,6 +12,7 @@ const presenceCount = document.getElementById("presence-count");
 const presenceList = document.getElementById("presence");
 
 let socket = null;
+let myPseudo = null;
 let currentRoom = null;
 
 function setRoom(room) {
@@ -42,13 +43,13 @@ function renderPresence({ pseudos }) {
   presenceList.replaceChildren();
   for (const pseudo of pseudos) {
     const item = document.createElement("li");
-    item.textContent = pseudo === me.textContent ? `${pseudo} (toi)` : pseudo;
+    item.textContent = pseudo === myPseudo ? `${pseudo} (toi)` : pseudo;
     presenceList.append(item);
   }
 }
 
 function joinRoom(room) {
-  socket.emit("join-room", room, (answer) => {
+  socket.emit("room:join", room, (answer) => {
     roomError.textContent = answer.ok ? "" : answer.error;
     if (answer.ok) setRoom(room);
   });
@@ -56,6 +57,7 @@ function joinRoom(room) {
 
 function connect(pseudo) {
   if (socket) socket.close();
+  myPseudo = pseudo;
   socket = io(SERVER_URL, { auth: { pseudo } });
 
   socket.on("connect", () => {
@@ -70,7 +72,7 @@ function connect(pseudo) {
   });
 
   socket.on("rooms", renderRooms);
-  socket.on("presence", renderPresence);
+  socket.on("room:presence", renderPresence);
 }
 
 loginForm.addEventListener("submit", (event) => {
@@ -79,7 +81,7 @@ loginForm.addEventListener("submit", (event) => {
 });
 
 leaveButton.addEventListener("click", () => {
-  socket.emit("leave-room", (answer) => {
+  socket.emit("room:leave", (answer) => {
     roomError.textContent = answer.ok ? "" : answer.error;
     if (answer.ok) setRoom(null);
   });

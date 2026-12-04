@@ -4,13 +4,13 @@ import type { Participant } from "./types";
 export type Answer = { ok: true } | { ok: false; error: string };
 
 export type ClientToServerEvents = {
-  "join-room": (room: string, reply: (answer: Answer) => void) => void;
-  "leave-room": (reply: (answer: Answer) => void) => void;
+  "room:join": (room: string, reply: (answer: Answer) => void) => void;
+  "room:leave": (reply: (answer: Answer) => void) => void;
 };
 
 export type ServerToClientEvents = {
   rooms: (rooms: string[]) => void;
-  presence: (data: { room: string; pseudos: Participant["pseudo"][] }) => void;
+  "room:presence": (data: { room: string; pseudos: Participant["pseudo"][] }) => void;
 };
 
 export type SocketData = {

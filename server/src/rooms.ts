@@ -4,7 +4,7 @@ import { getParticipant, pseudosInRoom } from "./participants";
 export const ROOMS = ["Amphi", "Salle Lovelace", "Salle Turing"];
 
 export function sendPresence(socket: AppSocket, room: string): void {
-  socket.nsp.to(room).emit("presence", { room, pseudos: pseudosInRoom(room) });
+  socket.nsp.to(room).emit("room:presence", { room, pseudos: pseudosInRoom(room) });
 }
 
 export function joinRoom(socket: AppSocket, room: unknown): Answer {
