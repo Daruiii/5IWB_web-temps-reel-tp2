@@ -67,6 +67,15 @@ export function openPoll(room: unknown, question: unknown, choices: unknown): An
   return { ok: true };
 }
 
+export function closePoll(room: unknown): Answer {
+  if (typeof room !== "string" || !ROOMS.includes(room)) return { ok: false, error: "Cette salle n'existe pas" };
+  const poll = getRoomPoll(room);
+  if (!poll?.open) return { ok: false, error: `Aucun sondage ouvert dans ${room}` };
+
+  poll.open = false;
+  return { ok: true };
+}
+
 export function castVote(pseudo: string, room: string | null, pollId: unknown, choice: unknown): Answer {
   const poll = typeof pollId === "number" ? polls.get(pollId) : undefined;
   if (!poll) return { ok: false, error: "Sondage introuvable" };

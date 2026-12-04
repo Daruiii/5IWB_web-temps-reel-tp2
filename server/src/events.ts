@@ -8,6 +8,7 @@ export type ClientToServerEvents = {
   "room:join": (room: string, reply: (answer: Answer) => void) => void;
   "room:leave": (reply: (answer: Answer) => void) => void;
   "poll:vote": (data: { pollId: number; choice: string }, reply: (answer: Answer) => void) => void;
+  "poll:close": (room: string, reply: (answer: Answer) => void) => void;
   "poll:open": (data: { room: string; question: string; choices: string[] }, reply: (answer: Answer) => void) => void;
 };
 

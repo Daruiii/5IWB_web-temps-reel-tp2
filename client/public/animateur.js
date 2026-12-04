@@ -28,9 +28,15 @@ function renderRooms(rooms) {
     title.textContent = room;
     const poll = document.createElement("div");
     poll.textContent = "Pas de sondage";
-    panel.append(title, poll);
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.textContent = "Clore le sondage";
+    closeButton.hidden = true;
+    closeButton.addEventListener("click", () => closePoll(room));
+    const message = document.createElement("p");
+    panel.append(title, poll, closeButton, message);
     roomPanels.append(panel);
-    panels[room] = { poll };
+    panels[room] = { poll, closeButton, message };
   }
 }
 
@@ -48,6 +54,13 @@ function renderPollState({ room, poll, results }) {
     list.append(item);
   }
   panel.poll.replaceChildren(question, list);
+  panel.closeButton.hidden = !poll.open;
+}
+
+function closePoll(room) {
+  socket.emit("poll:close", room, (answer) => {
+    showMessage(panels[room].message, answer, "Sondage clos");
+  });
 }
 
 function connect(token) {
