@@ -16,10 +16,13 @@ const pollCard = document.getElementById("poll");
 const pollQuestion = document.getElementById("poll-question");
 const pollStatus = document.getElementById("poll-status");
 const pollChoices = document.getElementById("poll-choices");
+const voteMessage = document.getElementById("vote-message");
 
 let socket = null;
 let myPseudo = null;
 let currentRoom = null;
+let currentPollId = null;
+let myChoice = null;
 
 function setRoom(room) {
   currentRoom = room;
@@ -60,6 +63,12 @@ function renderPoll({ poll, results }) {
   pollCard.hidden = poll === null;
   if (!poll) return;
 
+  if (poll.id !== currentPollId) {
+    currentPollId = poll.id;
+    myChoice = null;
+    voteMessage.textContent = "";
+  }
+
   const total = Object.values(results).reduce((sum, count) => sum + count, 0);
   pollQuestion.textContent = poll.question;
   pollStatus.textContent = poll.open ? `Sondage en cours, ${total} vote(s)` : `Sondage clos, résultats finaux (${total} vote(s))`;
@@ -78,8 +87,26 @@ function renderPoll({ poll, results }) {
     fill.style.width = `${percent}%`;
     bar.append(fill);
     item.append(label, bar);
+
+    if (poll.open && !myChoice) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `Voter ${choice}`;
+      button.addEventListener("click", () => vote(poll.id, choice));
+      item.append(button);
+    }
+    if (choice === myChoice) item.classList.add("mine");
+
     pollChoices.append(item);
   }
+}
+
+function vote(pollId, choice) {
+  socket.emit("poll:vote", { pollId, choice }, (answer) => {
+    voteMessage.textContent = answer.ok ? `Vote pris en compte : ${choice}` : answer.error;
+    voteMessage.className = answer.ok ? "success" : "error";
+    if (answer.ok) myChoice = choice;
+  });
 }
 
 function joinRoom(room) {

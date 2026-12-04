@@ -83,3 +83,7 @@ select {
   background: #1f2328;
   border-radius: 4px;
 }
+
+.mine span {
+  font-weight: 600;
+}

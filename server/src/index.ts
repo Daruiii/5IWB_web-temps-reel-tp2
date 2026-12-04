@@ -3,8 +3,8 @@ import express from "express";
 import { Server } from "socket.io";
 import { type AppServer, sendAnswer } from "./events";
 import { setupHost } from "./host";
-import { addParticipant, checkPseudo, removeParticipant } from "./participants";
-import { getPollState } from "./polls";
+import { addParticipant, checkPseudo, getParticipant, removeParticipant } from "./participants";
+import { castVote, getPollState } from "./polls";
 import { joinRoom, leaveRoom, ROOMS } from "./rooms";
 
 const PORT = Number(process.env.PORT ?? 4000);
@@ -36,6 +36,11 @@ io.on("connection", (socket) => {
     const answer = joinRoom(socket, room);
     sendAnswer(reply, answer);
     if (answer.ok) socket.emit("poll:state", getPollState(room));
+  });
+
+  socket.on("poll:vote", (data, reply) => {
+    const room = getParticipant(socket.data.pseudo)?.room ?? null;
+    sendAnswer(reply, castVote(socket.data.pseudo, room, data?.pollId, data?.choice));
   });
 
   socket.on("room:leave", (reply) => {
